@@ -46,7 +46,7 @@ export default function Hero() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative overflow-hidden bg-gradient-to-b from-[#060911] via-[#09111a] to-[#060911] text-white py-24 md:py-32"
+      className="relative overflow-hidden bg-gradient-to-b from-[#060911] via-[#09111a] to-[#060911] text-white py-14 sm:py-20 md:py-28 lg:py-32"
     >
       {/* Subtle Parallax Grid Mesh */}
       <div
@@ -80,48 +80,48 @@ export default function Hero() {
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-12 items-center">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column - Hero Content (7 cols) with subtle upward scroll parallax */}
           <div
-            className="lg:col-span-7 space-y-8 text-center lg:text-left will-change-transform"
+            className="lg:col-span-7 min-w-0 space-y-6 sm:space-y-8 text-center lg:text-left will-change-transform"
             style={{
               transform: `translate3d(0, ${clampedScroll * 0.06}px, 0)`,
             }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 text-xs font-semibold tracking-wide backdrop-blur-md">
-              <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 text-xs font-semibold tracking-wide backdrop-blur-md">
+              <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse shrink-0" />
               <span>Free &amp; Open-Source AI Education Engine</span>
             </div>
 
             <div className="space-y-4">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] text-white">
-                Learn Any Skill With <br />
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] text-white">
+                Learn Any Skill With <br className="hidden sm:inline" />
                 <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
                   Personalized AI Courses
                 </span>
               </h1>
-              <p className="text-lg sm:text-xl text-slate-300 font-normal leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              <p className="text-base sm:text-lg lg:text-xl text-slate-300 font-normal leading-relaxed max-w-2xl mx-auto lg:mx-0">
                 Generate structured, multi-chapter curricula complete with integrated YouTube tutorials, practical coding exercises, and real-time progress tracking.
               </p>
             </div>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-              <Link href="/dashboard/create">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
+              <Link href="/dashboard/create" className="w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="w-full sm:w-auto bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 text-slate-950 font-bold px-8 py-6 rounded-2xl shadow-lg shadow-emerald-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-95 text-base"
+                  className="w-full sm:w-auto bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 text-slate-950 font-bold px-7 sm:px-8 py-5 sm:py-6 rounded-2xl shadow-lg shadow-emerald-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-95 text-sm sm:text-base"
                 >
                   Start Creating Courses
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
 
-              <Link href="/demo">
+              <Link href="/demo" className="w-full sm:w-auto">
                 <Button
                   variant="outline"
                   size="lg"
-                  className="w-full sm:w-auto border-teal-800/70 bg-slate-900/70 hover:bg-slate-800/90 text-teal-100 font-medium px-7 py-6 rounded-2xl backdrop-blur-md transition-all text-base"
+                  className="w-full sm:w-auto border-teal-800/70 bg-slate-900/70 hover:bg-slate-800/90 text-teal-100 font-medium px-7 py-5 sm:py-6 rounded-2xl backdrop-blur-md transition-all text-sm sm:text-base"
                 >
                   <PlayCircle className="mr-2 h-5 w-5 text-emerald-400" />
                   Try Sandbox Demo
@@ -130,17 +130,17 @@ export default function Hero() {
             </div>
 
             {/* Open Source Badges */}
-            <div className="pt-6 border-t border-slate-800/80 grid grid-cols-3 gap-6 max-w-lg mx-auto lg:mx-0">
+            <div className="pt-6 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 max-w-lg mx-auto lg:mx-0">
               <div className="flex items-center gap-2.5 justify-center lg:justify-start">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
                 <span className="text-sm font-medium text-slate-300">100% Free Core</span>
               </div>
               <div className="flex items-center gap-2.5 justify-center lg:justify-start">
-                <Code2 className="w-5 h-5 text-teal-400" />
+                <Code2 className="w-5 h-5 text-teal-400 shrink-0" />
                 <span className="text-sm font-medium text-slate-300">Open Source</span>
               </div>
               <div className="flex items-center gap-2.5 justify-center lg:justify-start">
-                <CheckCircle2 className="w-5 h-5 text-cyan-400" />
+                <CheckCircle2 className="w-5 h-5 text-cyan-400 shrink-0" />
                 <span className="text-sm font-medium text-slate-300">Self-Paced</span>
               </div>
             </div>
@@ -148,7 +148,7 @@ export default function Hero() {
 
           {/* Right Column - 3D Parallax Glass Card Preview (5 cols) */}
           <div
-            className="lg:col-span-5 relative will-change-transform transition-transform duration-200 ease-out"
+            className="lg:col-span-5 min-w-0 relative will-change-transform transition-transform duration-200 ease-out"
             style={{
               transform: `translate3d(${mouse.x * 16}px, ${clampedScroll * -0.07 + mouse.y * 16}px, 0) perspective(1000px) rotateY(${mouse.x * 6}deg) rotateX(${mouse.y * -6}deg)`,
             }}

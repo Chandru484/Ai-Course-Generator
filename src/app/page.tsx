@@ -5,7 +5,7 @@ import Link from 'next/link'
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#060911]">
+    <main className="min-h-screen bg-[#060911] overflow-x-hidden">
       <Header />
       <Hero />
       <HomeSections />

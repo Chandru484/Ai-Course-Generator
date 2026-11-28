@@ -1,6 +1,6 @@
 'use client'
 
-import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs'
+import { SignedIn, SignedOut, SignInButton, UserButton } from '@clerk/nextjs'
 import { Button } from '@/components/ui/button'
 import { BookOpen, Menu, X } from 'lucide-react'
 import { useState } from 'react'
@@ -14,11 +14,13 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2.5">
-            <div className="bg-gradient-to-tr from-emerald-500 via-teal-500 to-cyan-500 p-2 rounded-xl shadow-md shadow-emerald-500/20">
-              <BookOpen className="h-5 w-5 text-white" />
+          <Link href="/" className="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
+            <div className="bg-gradient-to-tr from-emerald-500 via-teal-500 to-cyan-500 p-1.5 sm:p-2 rounded-xl shadow-md shadow-emerald-500/20">
+              <BookOpen className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
             </div>
-            <span className="text-lg font-black tracking-tight gradient-text">AI Course Studio</span>
+            <span className="text-base sm:text-lg font-black tracking-tight gradient-text whitespace-nowrap">
+              AI Course Studio
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -78,33 +80,36 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t">
-            <nav className="flex flex-col space-y-4">
-              <Link href="/" className="text-gray-700 hover:text-blue-600 transition-colors">
+          <div className="md:hidden py-4 border-t border-slate-200/70">
+            <nav className="flex flex-col space-y-3 text-sm font-medium">
+              <Link href="/" onClick={() => setIsMenuOpen(false)} className="text-slate-700 hover:text-emerald-600 transition-colors py-1">
                 Home
               </Link>
-              <Link href="/features" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/features" onClick={() => setIsMenuOpen(false)} className="text-slate-700 hover:text-emerald-600 transition-colors py-1">
                 Features
               </Link>
-              <Link href="/about" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/about" onClick={() => setIsMenuOpen(false)} className="text-slate-700 hover:text-emerald-600 transition-colors py-1">
                 About
               </Link>
-              <Link href="/contact" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/contact" onClick={() => setIsMenuOpen(false)} className="text-slate-700 hover:text-emerald-600 transition-colors py-1">
                 Contact
               </Link>
-              <div className="pt-4 border-t space-y-2">
+              <Link href="/demo" onClick={() => setIsMenuOpen(false)} className="text-slate-700 hover:text-emerald-600 transition-colors py-1">
+                Demo
+              </Link>
+              <div className="pt-3 border-t border-slate-200/70 space-y-2">
                 <SignedOut>
                   <SignInButton mode="modal">
-                    <Button variant="ghost" className="w-full justify-start">
+                    <Button variant="ghost" className="w-full justify-start text-slate-700">
                       Sign In
                     </Button>
                   </SignInButton>
-                  <SignUpButton mode="modal">
-                    <Button className="w-full">Get Started</Button>
-                  </SignUpButton>
+                  <Link href="/dashboard/create" onClick={() => setIsMenuOpen(false)} className="block">
+                    <Button className="w-full btn-primary">Start Creating</Button>
+                  </Link>
                 </SignedOut>
                 <SignedIn>
-                  <Link href="/dashboard" className="block">
+                  <Link href="/dashboard" onClick={() => setIsMenuOpen(false)} className="block">
                     <Button variant="outline" className="w-full">
                       Dashboard
                     </Button>

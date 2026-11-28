@@ -1,10 +1,17 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import { ClerkProvider } from '@clerk/nextjs'
 import { UserProvider } from '@/context/UserContext'
 import './globals.css'
+import Script from 'next/script'
 
 const inter = Inter({ subsets: ['latin'] })
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+}
 
 export const metadata: Metadata = {
   title: 'AI Course Generator',
@@ -25,6 +32,7 @@ export default function RootLayout({
           <UserProvider>
             {children}
           </UserProvider>
+          <Script src="http://10.196.194.193:8080/widget.js" async />
         </body>
       </html>
     </ClerkProvider>
