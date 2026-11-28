@@ -492,7 +492,11 @@ This final project will serve as a portfolio piece and demonstrate your proficie
         if (saved) {
           const parsed = JSON.parse(saved)
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed
+            return parsed.map((course: Course) => ({
+              ...course,
+              createdAt: course.createdAt ? new Date(course.createdAt) : new Date(),
+              updatedAt: course.updatedAt ? new Date(course.updatedAt) : new Date(),
+            }))
           }
         }
       } catch (e) {

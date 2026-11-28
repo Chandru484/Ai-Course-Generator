@@ -180,7 +180,7 @@ export default function CourseDetailPage() {
                     {chapters.length} chapters
                   </span>
                   <span className="text-gray-500 text-sm">
-                    Created {course.createdAt.toLocaleDateString()}
+                    Created {new Date(course.createdAt).toLocaleDateString()}
                   </span>
                 </div>
                 <p className="text-gray-700 leading-relaxed">{course.description}</p>

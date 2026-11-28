@@ -305,7 +305,7 @@ export default function CoursesPage() {
 
                     <div className="flex items-center text-sm text-gray-500">
                       <Calendar className="h-4 w-4 mr-1" />
-                      <span>Created {course.createdAt.toLocaleDateString()}</span>
+                      <span>Created {new Date(course.createdAt).toLocaleDateString()}</span>
                     </div>
 
                     {course.targetAudience && (

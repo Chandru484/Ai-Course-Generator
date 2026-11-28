@@ -273,11 +273,11 @@ export default function EditCoursePage() {
                 </div>
                 <div className="flex justify-between">
                   <span>Created:</span>
-                  <span className="font-medium">{course.createdAt.toLocaleDateString()}</span>
+                  <span className="font-medium">{new Date(course.createdAt).toLocaleDateString()}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Last Updated:</span>
-                  <span className="font-medium">{course.updatedAt.toLocaleDateString()}</span>
+                  <span className="font-medium">{new Date(course.updatedAt).toLocaleDateString()}</span>
                 </div>
               </div>
             </div>
