@@ -23,7 +23,7 @@ const steps = [
 
 export default function CourseCreationForm() {
   const router = useRouter()
-  const { user } = useUser()
+  const { user, isLoaded } = useUser()
   const {
     formData,
     setFormData,
@@ -78,6 +78,7 @@ export default function CourseCreationForm() {
   }
 
   const handleGenerateCourse = async () => {
+    if (!isLoaded) return
     try {
       setIsGenerating(true)
       setGenerationProgress('Preparing course generation...')
