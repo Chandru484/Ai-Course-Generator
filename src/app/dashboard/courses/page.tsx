@@ -1,10 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useUser as useClerkUser } from '@clerk/nextjs'
 import { Button } from '@/components/ui/button'
 import { Course } from '@/types'
 import { useCourseHistory, useCourseStats } from '@/hooks/useCourseManagement'
 import { useUser } from '@/context/UserContext'
+import { EnhancedAPIService } from '@/lib/enhanced-api'
 import { 
   BookOpen, 
   Plus, 
@@ -28,6 +30,7 @@ import Link from 'next/link'
 
 export default function CoursesPage() {
   const { user } = useUser()
+  const { user: clerkUser } = useClerkUser()
   const { 
     courses, 
     loading, 
@@ -61,8 +64,12 @@ export default function CoursesPage() {
 
   const handleExportCourses = async () => {
     try {
-      const { StorageService } = await import('@/lib/storage')
-      const exportData = await StorageService.exportCourses()
+      const userCourses = await EnhancedAPIService.getCourses(clerkUser?.id)
+      const exportData = JSON.stringify(
+        { courses: userCourses, exportedAt: new Date().toISOString() },
+        null,
+        2
+      )
       const blob = new Blob([exportData], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -85,9 +92,24 @@ export default function CoursesPage() {
     const reader = new FileReader()
     reader.onload = async (e) => {
       try {
-        const { StorageService } = await import('@/lib/storage')
-        const result = await StorageService.importCourses(e.target?.result as string)
-        alert(`Successfully imported ${result.imported} courses.${result.errors.length > 0 ? ` Errors: ${result.errors.join(', ')}` : ''}`)
+        const parsed = JSON.parse(e.target?.result as string)
+        const list: Course[] = Array.isArray(parsed) ? parsed : parsed?.courses || []
+        let imported = 0
+        for (const item of list) {
+          if (item && item.title && item.topic) {
+            await EnhancedAPIService.saveCourse(
+              {
+                ...item,
+                id: item.id || `course_${Date.now()}_${imported}`,
+                createdAt: item.createdAt ? new Date(item.createdAt) : new Date(),
+                updatedAt: new Date(),
+              },
+              clerkUser?.id
+            )
+            imported++
+          }
+        }
+        alert(`Successfully imported ${imported} course${imported !== 1 ? 's' : ''}.`)
         refreshCourses()
       } catch (error) {
         console.error('Error importing courses:', error)
@@ -144,13 +166,13 @@ export default function CoursesPage() {
             Refresh
           </Button>
           <Button variant="outline" onClick={handleExportCourses}>
-            <Download className="mr-2 h-4 w-4" />
+            <Upload className="mr-2 h-4 w-4" />
             Export
           </Button>
           <label className="cursor-pointer">
             <Button variant="outline" asChild>
               <span>
-                <Upload className="mr-2 h-4 w-4" />
+                <Download className="mr-2 h-4 w-4" />
                 Import
               </span>
             </Button>
