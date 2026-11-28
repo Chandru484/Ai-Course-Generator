@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { useUser } from '@clerk/nextjs'
 import { Button } from '@/components/ui/button'
 import { Course, Chapter } from '@/types'
 import { DemoAPIService } from '@/lib/demo-api'
@@ -23,6 +24,7 @@ import Link from 'next/link'
 export default function CourseDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const { user, isLoaded } = useUser()
   const courseId = params.id as string
   
   const [course, setCourse] = useState<Course | null>(null)
@@ -33,10 +35,10 @@ export default function CourseDetailPage() {
   const [completedChapters, setCompletedChapters] = useState<string[]>([])
 
   useEffect(() => {
-    if (courseId) {
+    if (courseId && isLoaded) {
       loadCourseData()
       try {
-        const saved = localStorage.getItem(`course_progress_${courseId}`)
+        const saved = localStorage.getItem(`course_progress_${user?.id || 'guest'}_${courseId}`)
         if (saved) {
           setCompletedChapters(JSON.parse(saved))
         }
@@ -44,7 +46,7 @@ export default function CourseDetailPage() {
         console.error('Error loading saved progress', e)
       }
     }
-  }, [courseId])
+  }, [courseId, isLoaded, user?.id])
 
   const toggleChapterComplete = (chapterId: string) => {
     setCompletedChapters(prev => {
@@ -52,7 +54,7 @@ export default function CourseDetailPage() {
         ? prev.filter(id => id !== chapterId)
         : [...prev, chapterId]
       try {
-        localStorage.setItem(`course_progress_${courseId}`, JSON.stringify(next))
+        localStorage.setItem(`course_progress_${user?.id || 'guest'}_${courseId}`, JSON.stringify(next))
       } catch (e) {
         console.error('Error saving progress', e)
       }
@@ -67,8 +69,8 @@ export default function CourseDetailPage() {
       
       // Use enhanced API for better content
       const [courseData, chaptersData] = await Promise.all([
-        EnhancedAPIService.getCourse(courseId),
-        EnhancedAPIService.getChapters(courseId)
+        EnhancedAPIService.getCourse(courseId, user?.id),
+        EnhancedAPIService.getChapters(courseId, user?.id)
       ])
       
       console.log('📚 Course data:', courseData)
@@ -93,7 +95,7 @@ export default function CourseDetailPage() {
     if (confirm('Are you sure you want to delete this course? This action cannot be undone.')) {
       try {
         // Use enhanced API for deletion
-        await EnhancedAPIService.deleteCourse(course.id)
+        await EnhancedAPIService.deleteCourse(course.id, user?.id)
         router.push('/dashboard')
       } catch (error) {
         console.error('Error deleting course:', error)

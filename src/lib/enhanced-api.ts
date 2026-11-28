@@ -413,8 +413,9 @@ This final project will serve as a portfolio piece and demonstrate your proficie
   }
 
   // Enhanced course generation with real APIs
-  static async generateCourse(request: CourseGenerationRequest): Promise<Course> {
+  static async generateCourse(request: CourseGenerationRequest, userId?: string): Promise<Course> {
     console.log('🚀 Generating course with API:', request)
+    const ownerId = userId || 'guest'
     
     try {
       const baseUrl = typeof window !== 'undefined' ? '' : 'http://localhost:3000'
@@ -427,8 +428,12 @@ This final project will serve as a portfolio piece and demonstrate your proficie
       if (response.ok) {
         const data = await response.json()
         if (data.course) {
-          await this.saveCourse(data.course)
-          return data.course
+          const userCourse: Course = {
+            ...data.course,
+            userId: ownerId,
+          }
+          await this.saveCourse(userCourse, ownerId)
+          return userCourse
         }
       }
     } catch (e) {
@@ -451,10 +456,10 @@ This final project will serve as a portfolio piece and demonstrate your proficie
       chapters: chapters.map(chapter => ({ ...chapter, courseId })),
       createdAt: new Date(),
       updatedAt: new Date(),
-      userId: 'creator'
+      userId: ownerId
     }
 
-    await this.saveCourse(course)
+    await this.saveCourse(course, ownerId)
     return course
   }
 
@@ -484,14 +489,18 @@ This final project will serve as a portfolio piece and demonstrate your proficie
     }
   ]
 
+  private static getStorageKey(userId?: string): string {
+    return userId ? `ai_course_generator_courses_${userId}` : 'ai_course_generator_courses_guest'
+  }
+
   // Course management methods
-  static async getCourses(): Promise<Course[]> {
+  static async getCourses(userId?: string): Promise<Course[]> {
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('ai_course_generator_courses')
+        const saved = localStorage.getItem(this.getStorageKey(userId))
         if (saved) {
           const parsed = JSON.parse(saved)
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             return parsed.map((course: Course) => ({
               ...course,
               createdAt: course.createdAt ? new Date(course.createdAt) : new Date(),
@@ -503,60 +512,71 @@ This final project will serve as a portfolio piece and demonstrate your proficie
         console.error('Error reading localStorage courses', e)
       }
     }
+    if (userId) {
+      return this.courses.filter(c => c.userId === userId)
+    }
     return [...this.courses]
   }
 
-  static async getCourse(id: string): Promise<Course | null> {
-    const courses = await this.getCourses()
+  static async getCourse(id: string, userId?: string): Promise<Course | null> {
+    const courses = await this.getCourses(userId)
     return courses.find(course => course.id === id) || null
   }
 
-  static async getChapters(courseId: string): Promise<Chapter[]> {
-    const course = await this.getCourse(courseId)
+  static async getChapters(courseId: string, userId?: string): Promise<Chapter[]> {
+    const course = await this.getCourse(courseId, userId)
     return course?.chapters || []
   }
 
-  static async saveCourse(course: Course): Promise<Course> {
-    // Add or update course in memory
-    const existingIndex = this.courses.findIndex(c => c.id === course.id)
-    if (existingIndex >= 0) {
-      this.courses[existingIndex] = course
-    } else {
-      this.courses.push(course)
+  static async saveCourse(course: Course, userId?: string): Promise<Course> {
+    const ownerId = userId || (course.userId && course.userId !== 'creator' ? course.userId : undefined)
+    const courseToSave: Course = {
+      ...course,
+      userId: ownerId || course.userId || 'guest',
     }
 
-    // Persist to localStorage across page loads and refreshes
+    // Add or update course in memory
+    const existingIndex = this.courses.findIndex(c => c.id === courseToSave.id)
+    if (existingIndex >= 0) {
+      this.courses[existingIndex] = courseToSave
+    } else {
+      this.courses.push(courseToSave)
+    }
+
+    // Persist to per-user localStorage key across page loads and refreshes
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('ai_course_generator_courses')
-        const coursesList: Course[] = saved ? JSON.parse(saved) : [...this.courses]
-        const idx = coursesList.findIndex(c => c.id === course.id)
+        const storageKey = this.getStorageKey(ownerId)
+        const saved = localStorage.getItem(storageKey)
+        const coursesList: Course[] = saved ? JSON.parse(saved) : []
+        const idx = coursesList.findIndex(c => c.id === courseToSave.id)
         if (idx >= 0) {
-          coursesList[idx] = course
+          coursesList[idx] = courseToSave
         } else {
-          coursesList.unshift(course)
+          coursesList.unshift(courseToSave)
         }
-        localStorage.setItem('ai_course_generator_courses', JSON.stringify(coursesList))
+        localStorage.setItem(storageKey, JSON.stringify(coursesList))
       } catch (e) {
         console.error('Error saving course to localStorage', e)
       }
     }
 
-    return course
+    return courseToSave
   }
 
-  static async deleteCourse(id: string): Promise<boolean> {
-    const index = this.courses.findIndex(course => course.id === id)
+  static async deleteCourse(id: string, userId?: string): Promise<boolean> {
+    const index = this.courses.findIndex(course => course.id === id && (!userId || course.userId === userId))
     if (index >= 0) {
       this.courses.splice(index, 1)
     }
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem('ai_course_generator_courses')
+        const storageKey = this.getStorageKey(userId)
+        const saved = localStorage.getItem(storageKey)
         if (saved) {
           const coursesList: Course[] = JSON.parse(saved)
           const filtered = coursesList.filter(c => c.id !== id)
-          localStorage.setItem('ai_course_generator_courses', JSON.stringify(filtered))
+          localStorage.setItem(storageKey, JSON.stringify(filtered))
         }
       } catch (e) {
         console.error('Error deleting course from localStorage', e)

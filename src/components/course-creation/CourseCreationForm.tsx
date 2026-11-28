@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useUser } from '@clerk/nextjs'
 import { Button } from '@/components/ui/button'
 import { useCourseCreation } from '@/context/CourseCreationContext'
 import { CourseGenerationRequest, Category } from '@/types'
@@ -22,6 +23,7 @@ const steps = [
 
 export default function CourseCreationForm() {
   const router = useRouter()
+  const { user } = useUser()
   const {
     formData,
     setFormData,
@@ -86,7 +88,7 @@ export default function CourseCreationForm() {
       setGenerationProgress('Generating course content with AI...')
       
       // Use enhanced API for real content generation
-      const course = await EnhancedAPIService.generateCourse(courseRequest)
+      const course = await EnhancedAPIService.generateCourse(courseRequest, user?.id)
       console.log('✅ Course generated successfully:', course)
       setGeneratedCourse(course)
       setGenerationProgress('Course generated successfully!')

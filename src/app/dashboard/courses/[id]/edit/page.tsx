@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { useUser } from '@clerk/nextjs'
 import { Button } from '@/components/ui/button'
 import { Course, CourseGenerationRequest, Category } from '@/types'
 import { EnhancedAPIService } from '@/lib/enhanced-api'
@@ -12,6 +13,7 @@ import Link from 'next/link'
 export default function EditCoursePage() {
   const params = useParams()
   const router = useRouter()
+  const { user, isLoaded } = useUser()
   const courseId = params.id as string
   
   const [course, setCourse] = useState<Course | null>(null)
@@ -28,15 +30,15 @@ export default function EditCoursePage() {
   })
 
   useEffect(() => {
-    if (courseId) {
+    if (courseId && isLoaded) {
       loadCourse()
     }
-  }, [courseId])
+  }, [courseId, isLoaded, user?.id])
 
   const loadCourse = async () => {
     try {
       setLoading(true)
-      const courseData = await EnhancedAPIService.getCourse(courseId)
+      const courseData = await EnhancedAPIService.getCourse(courseId, user?.id)
       
       if (courseData) {
         setCourse(courseData)
@@ -75,7 +77,7 @@ export default function EditCoursePage() {
         updatedAt: new Date()
       }
 
-      await EnhancedAPIService.saveCourse(updatedCourse)
+      await EnhancedAPIService.saveCourse(updatedCourse, user?.id)
       router.push(`/dashboard/courses/${course.id}`)
     } catch (error) {
       console.error('Error saving course:', error)

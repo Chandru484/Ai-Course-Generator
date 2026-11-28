@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useUser } from '@clerk/nextjs'
 import { Button } from '@/components/ui/button'
 import { BookOpen, Plus, Sparkles, Layers, ArrowRight, Play, Clock, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
@@ -8,17 +9,19 @@ import { Course } from '@/types'
 import { EnhancedAPIService } from '@/lib/enhanced-api'
 
 export default function DashboardPage() {
+  const { user, isLoaded } = useUser()
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    loadDashboardData()
-  }, [])
+    if (!isLoaded) return
+    loadDashboardData(user?.id)
+  }, [isLoaded, user?.id])
 
-  const loadDashboardData = async () => {
+  const loadDashboardData = async (userId?: string) => {
     try {
       setLoading(true)
-      const coursesData = await EnhancedAPIService.getCourses()
+      const coursesData = await EnhancedAPIService.getCourses(userId)
       setCourses(coursesData)
     } catch (error) {
       console.error('Error loading dashboard data:', error)

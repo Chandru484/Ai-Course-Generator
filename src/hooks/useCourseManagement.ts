@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useUser } from '@clerk/nextjs'
 import { Course, CourseGenerationRequest } from '@/types'
 import { EnhancedAPIService } from '@/lib/enhanced-api'
 import { StorageService } from '@/lib/storage'
@@ -14,6 +15,7 @@ interface CourseCreationTracking {
 }
 
 export function useCourseCreation() {
+  const { user } = useUser()
   const [tracking, setTracking] = useState<CourseCreationTracking>({
     isCreating: false,
     progress: 0,
@@ -39,7 +41,7 @@ export function useCourseCreation() {
         currentStep: 'Generating course content with AI...'
       }))
 
-      const course = await EnhancedAPIService.generateCourse(request)
+      const course = await EnhancedAPIService.generateCourse(request, user?.id)
 
       // Step 2: Save course
       setTracking(prev => ({
@@ -48,7 +50,7 @@ export function useCourseCreation() {
         currentStep: 'Saving course to your library...'
       }))
 
-      const savedCourse = await EnhancedAPIService.saveCourse(course)
+      const savedCourse = await EnhancedAPIService.saveCourse(course, user?.id)
 
       // Step 3: Complete
       setTracking(prev => ({
@@ -90,6 +92,7 @@ export function useCourseCreation() {
 }
 
 export function useCourseHistory() {
+  const { user, isLoaded } = useUser()
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -98,7 +101,7 @@ export function useCourseHistory() {
     try {
       setLoading(true)
       setError(null)
-      const coursesData = await EnhancedAPIService.getCourses()
+      const coursesData = await EnhancedAPIService.getCourses(user?.id)
       setCourses(coursesData)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load courses')
@@ -113,7 +116,7 @@ export function useCourseHistory() {
 
   const deleteCourse = async (courseId: string) => {
     try {
-      await EnhancedAPIService.deleteCourse(courseId)
+      await EnhancedAPIService.deleteCourse(courseId, user?.id)
       setCourses(prev => prev.filter(course => course.id !== courseId))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete course')
@@ -126,8 +129,13 @@ export function useCourseHistory() {
         loadCourses()
         return
       }
-      const searchResults = await EnhancedAPIService.searchCourses(query)
-      setCourses(searchResults)
+      const allCourses = await EnhancedAPIService.getCourses(user?.id)
+      const q = query.toLowerCase()
+      setCourses(allCourses.filter(c =>
+        c.title.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q) ||
+        c.topic.toLowerCase().includes(q)
+      ))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to search courses')
     }
@@ -139,16 +147,17 @@ export function useCourseHistory() {
         loadCourses()
         return
       }
-      const categoryCourses = await EnhancedAPIService.getCoursesByCategory(category)
-      setCourses(categoryCourses)
+      const allCourses = await EnhancedAPIService.getCourses(user?.id)
+      setCourses(allCourses.filter(c => c.category === category))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to filter courses')
     }
   }
 
   useEffect(() => {
+    if (!isLoaded) return
     loadCourses()
-  }, [])
+  }, [isLoaded, user?.id])
 
   return {
     courses,
