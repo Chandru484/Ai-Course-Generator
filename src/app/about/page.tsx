@@ -15,10 +15,10 @@ export default function AboutPage() {
             <Rocket className="w-3.5 h-3.5" /> Our Mission
           </div>
           <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
-            Democratizing Education With Intelligent AI
+            Empowering Self-Directed Students With AI
           </h1>
           <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto">
-            We believe anyone with knowledge should be able to turn their expertise into a world-class course without spending hundreds of hours authoring.
+            We believe every student should be able to search any topic, follow a structured study roadmap with curated tutorials, and track their own learning progress freely.
           </p>
         </div>
       </section>

@@ -1,14 +1,27 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, BookOpen, Brain, Zap, PlayCircle, Sparkles, CheckCircle2, ShieldCheck, Code2 } from 'lucide-react'
+import { ArrowRight, BookOpen, Brain, Zap, PlayCircle, Sparkles, CheckCircle2, ShieldCheck, Code2, Search } from 'lucide-react'
 import Link from 'next/link'
 
 export default function Hero() {
+  const router = useRouter()
   const sectionRef = useRef<HTMLElement>(null)
   const [scrollY, setScrollY] = useState(0)
   const [mouse, setMouse] = useState({ x: 0, y: 0 })
+  const [topicQuery, setTopicQuery] = useState('')
+
+  const handleTopicSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    const q = topicQuery.trim()
+    if (q) {
+      router.push(`/dashboard/create?topic=${encodeURIComponent(q)}`)
+    } else {
+      router.push('/dashboard/create')
+    }
+  }
 
   useEffect(() => {
     let rafId = 0
@@ -95,24 +108,60 @@ export default function Hero() {
 
             <div className="space-y-4">
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] text-white">
-                Learn Any Skill With <br className="hidden sm:inline" />
+                Search Any Topic. <br className="hidden sm:inline" />
                 <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                  Personalized AI Courses
+                  Learn &amp; Track Your Pace.
                 </span>
               </h1>
               <p className="text-base sm:text-lg lg:text-xl text-slate-300 font-normal leading-relaxed max-w-2xl mx-auto lg:mx-0">
-                Generate structured, multi-chapter curricula complete with integrated YouTube tutorials, practical coding exercises, and real-time progress tracking.
+                Built for self-directed students: search any subject, get a structured AI study roadmap with curated YouTube tutorials, and track your chapter progress on your own.
               </p>
             </div>
 
+            {/* Student Topic Search Bar */}
+            <form onSubmit={handleTopicSearch} className="max-w-xl mx-auto lg:mx-0">
+              <div className="flex flex-col sm:flex-row gap-2.5 p-2 rounded-2xl bg-slate-900/80 border border-teal-500/30 backdrop-blur-md shadow-xl shadow-emerald-950/40">
+                <div className="relative flex-1 flex items-center">
+                  <Search className="w-4 h-4 text-emerald-400 ml-3 shrink-0" />
+                  <input
+                    type="text"
+                    value={topicQuery}
+                    onChange={(e) => setTopicQuery(e.target.value)}
+                    placeholder="What do you want to learn today? (e.g. Python, React, SQL)"
+                    className="w-full bg-transparent text-sm text-white placeholder:text-slate-400 px-3 py-2.5 focus:outline-none"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  className="bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl shrink-0"
+                >
+                  Build Study Plan
+                  <ArrowRight className="ml-1.5 h-4 w-4" />
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-3 text-xs text-slate-400">
+                <span>Try:</span>
+                {['Python Basics', 'Data Structures', 'React & Next.js', 'Machine Learning'].map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    onClick={() => router.push(`/dashboard/create?topic=${encodeURIComponent(sample)}`)}
+                    className="px-2.5 py-1 rounded-full bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 hover:text-emerald-300 transition-colors"
+                  >
+                    {sample}
+                  </button>
+                ))}
+              </div>
+            </form>
+
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
-              <Link href="/dashboard/create" className="w-full sm:w-auto">
+              <Link href="/dashboard" className="w-full sm:w-auto">
                 <Button
                   size="lg"
                   className="w-full sm:w-auto bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:via-teal-400 hover:to-cyan-400 text-slate-950 font-bold px-7 sm:px-8 py-5 sm:py-6 rounded-2xl shadow-lg shadow-emerald-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-95 text-sm sm:text-base"
                 >
-                  Start Creating Courses
+                  My Learning Dashboard
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>

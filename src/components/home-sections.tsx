@@ -50,10 +50,10 @@ const features = [
 ]
 
 const steps = [
-  { step: '01', title: 'Enter Your Topic', desc: 'Type any subject you want to learn or teach. The AI handles the rest.' },
-  { step: '02', title: 'AI Builds the Curriculum', desc: 'GPT designs a structured multi-chapter course plan with exercises.' },
-  { step: '03', title: 'Videos Auto-Attached', desc: 'Relevant YouTube tutorials are sourced and embedded per chapter.' },
-  { step: '04', title: 'Start Learning', desc: 'Jump in, track progress, and master the subject at your own pace.' },
+  { step: '01', title: 'Search Any Topic', desc: 'Type any subject or skill you want to learn on your own.' },
+  { step: '02', title: 'AI Builds Your Study Plan', desc: 'Get a structured multi-chapter roadmap matched to your hours.' },
+  { step: '03', title: 'Watch Curated Videos', desc: 'Each chapter pairs explanations with relevant YouTube tutorials.' },
+  { step: '04', title: 'Track Your Progress', desc: 'Check off chapters as you go and see your mastery grow.' },
 ]
 
 export default function HomeSections() {
@@ -183,14 +183,14 @@ export default function HomeSections() {
           </span>
 
           <h2 className="text-4xl lg:text-5xl font-black text-white leading-tight">
-            Ready to build your first{' '}
+            Ready to start your{' '}
             <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-              AI-powered course?
+              self-paced learning journey?
             </span>
           </h2>
 
           <p className="text-xl text-slate-400 max-w-2xl mx-auto">
-            Join learners and creators who are already generating personalized courses on any topic — in seconds, completely free.
+            Search any topic, study with structured AI roadmaps and curated tutorials, and track your own progress — completely free.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -199,7 +199,7 @@ export default function HomeSections() {
               className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-base text-slate-950 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 shadow-xl shadow-emerald-500/25 transition-all duration-200 hover:scale-105 active:scale-95"
             >
               <Sparkles className="w-5 h-5" />
-              Start Creating for Free
+              Search &amp; Learn Free
             </Link>
             <Link
               href="/features"

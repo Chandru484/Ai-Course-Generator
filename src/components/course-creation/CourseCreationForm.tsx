@@ -43,6 +43,16 @@ export default function CourseCreationForm() {
 
   useEffect(() => {
     loadCategories()
+    if (typeof window !== 'undefined') {
+      const topicParam = new URLSearchParams(window.location.search).get('topic')?.trim()
+      if (topicParam) {
+        setFormData({
+          ...formData,
+          topic: topicParam,
+          title: formData.title || `${topicParam} Mastery Path`,
+        })
+      }
+    }
   }, [])
 
   const loadCategories = async () => {
